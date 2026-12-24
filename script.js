@@ -4,16 +4,6 @@ const UI_PAGE_SIZE = 6;
 
 const portalGrid = document.getElementById("portal-grid");
 
-const fetchData = async () => {
-  const res = await fetch(API_URL);
-  if (!res.ok) {
-    throw new Error(`HTTP ${res.status}`);
-  }
-
-  const data = await res.json();
-  return data;
-};
-
 function createEl(tag, attrs = {}, text = "") {
   const el = document.createElement(tag);
   for (const [key, value] of Object.entries(attrs)) {
@@ -28,8 +18,10 @@ function createEl(tag, attrs = {}, text = "") {
 const boot = async () => {
   try {
     portalGrid.replaceChildren();
-    const characters = await fetchData();
-    for (const c of characters.results) {
+
+    const paginator = pagination();
+    const characters = await paginator.getUiPage(2);
+    for (const c of characters.items) {
       const card = createEl("article", { class: "portal-card" });
       const portrait = createEl("div", { class: "portal-portrait" });
       const image = createEl("img", {
@@ -79,7 +71,7 @@ boot();
 //
 
 function pagination() {
-  const cache = new map();
+  const cache = new Map();
   let totalItems = 0;
   let totalApiPages = 0;
 
@@ -107,8 +99,58 @@ function pagination() {
     const data = await response.json();
     totalItems = data.info.count;
     totalApiPages = data.info.pages;
-    cache.set(apiPage, data.results);
+    cache.set(page, data.results);
 
     return data.results;
   }
+
+  async function getUiPage(page = 1) {
+    const startIndex = (page - 1) * UI_PAGE_SIZE; // index on UI
+    // page 1 | (1-1)*6 = 0
+    // page 2 | (2-1)*6 = 6
+    // page 4 | (4-1)*6 = 18
+    const endIndex = startIndex + UI_PAGE_SIZE - 1; // index on UI
+    // page 1 | 0+6-1 = 5
+    // page 2 | 6+6-1 = 11
+    // page 4 | 18+6-1 = 23
+    const firstApiPage = Math.floor(startIndex / API_PAGE_SIZE) + 1; // index on API
+    // page 1 | (0/20)+1 = 1
+    // page 2 | (6/20)+1 = 1
+    // page 4 | (23/20)+1 = 2
+    const lastApiPage = Math.floor(endIndex / API_PAGE_SIZE) + 1; // index on APi
+    // page 1 | (5/6)+1 = 1
+    // page 2 | (11/6)+1 = 2
+    // page 4 | (23/6)+1 = 4
+
+    const firstChunk = await fetchApiPage(firstApiPage);
+
+    if (firstChunk.length === 0) {
+      return {
+        items: [],
+        currentPage: page,
+        totalPages: 0,
+        totalItems: 0,
+      };
+    }
+
+    let combinedItems = firstChunk;
+    if (lastApiPage !== firstApiPage && lastApiPage <= totalApiPages) {
+      const secondChunk = await fetchApiPage(lastApiPage);
+      combinedItems = [...firstChunk, ...secondChunk];
+    }
+
+    const localOffset = startIndex % API_PAGE_SIZE;
+    const items = combinedItems.slice(localOffset, localOffset + UI_PAGE_SIZE);
+
+    return {
+      items,
+      currentPage: page,
+      totalPages: Math.ceil(totalItems / UI_PAGE_SIZE),
+      totalItems,
+    };
+  }
+
+  return {
+    getUiPage,
+  };
 }
