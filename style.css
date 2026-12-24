@@ -44,11 +44,13 @@ body {
 }
 
 .rm-header {
+    z-index: 2;
     text-align: center;
 }
 
 .rm-title {
     font-family: var(--rm-font-display);
+    font-size: 8em;
     letter-spacing: 0.06em;
     color: var(--rm-title-cyan);
     text-shadow: 0 2px 0 rgba(0, 0, 0, 0.7);
@@ -71,7 +73,7 @@ body {
 .portal-shell::before {
     content: "";
     position: absolute;
-    inset: -25%;
+    inset: -32%;
     z-index: -1;
     background: url("portal-clean.png") center / contain no-repeat;
     pointer-events: none;
