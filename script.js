@@ -1,11 +1,13 @@
 const API_URL = "https://rickandmortyapi.com/api/character";
+const API_PAGE_SIZE = 20;
+const UI_PAGE_SIZE = 6;
 
 const portalGrid = document.getElementById("portal-grid");
 
 const fetchData = async () => {
   const res = await fetch(API_URL);
   if (!res.ok) {
-    throw new Error(`HTTP ${res.status} for API page ${apiPage}`);
+    throw new Error(`HTTP ${res.status}`);
   }
 
   const data = await res.json();
@@ -57,3 +59,56 @@ const boot = async () => {
 };
 
 boot();
+
+// ui 6
+// api 20
+// cache?
+// cursor
+//
+//
+// page 1
+//
+// cache
+// 1 [1-20]
+// 2 [21-30]
+//
+// ui
+// 1 [1-6]
+// 2 [7-12]
+//
+//
+
+function pagination() {
+  const cache = new map();
+  let totalItems = 0;
+  let totalApiPages = 0;
+
+  async function fetchApiPage(page) {
+    if (cache.has(page)) {
+      return cache.get(page);
+    }
+
+    const params = new URLSearchParams({
+      page,
+    });
+
+    const response = await fetch(`${API_URL}?${params.toString()}`);
+
+    if (response.status === 404) {
+      totalItems = 0;
+      totalApiPages = 0;
+      return [];
+    }
+
+    if (!response.ok) {
+      throw new Error(`API error: ${response.status}`);
+    }
+
+    const data = await response.json();
+    totalItems = data.info.count;
+    totalApiPages = data.info.pages;
+    cache.set(apiPage, data.results);
+
+    return data.results;
+  }
+}
