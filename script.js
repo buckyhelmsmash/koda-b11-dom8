@@ -5,6 +5,9 @@ const UI_PAGE_SIZE = 6;
 const paginator = pagination();
 const portalGrid = document.getElementById("portal-grid");
 
+let totalPages = 0;
+let currentPage = 1;
+
 function createEl(tag, attrs = {}, text = "") {
   const el = document.createElement(tag);
   for (const [key, value] of Object.entries(attrs)) {
@@ -66,16 +69,56 @@ function renderSkeleton() {
 
 async function loadPage(page) {
   renderSkeleton();
-  await new Promise((resolve) => setTimeout(resolve, 2000));
+  // await new Promise((resolve) => setTimeout(resolve, 2000));
   try {
     const res = await paginator.getUiPage(page);
+
+    currentPage = res.currentPage;
+    totalPages = res.totalPages;
+
     renderCharacters(res.items);
   } catch (e) {
     console.error("Error fetching characters:", err);
   }
 }
 
-loadPage(1);
+loadPage(currentPage);
+
+// [1, "...", 10, 11, 12, 13, 14, "...", 138]
+
+function getPageRange(currentPage, totalPages, siblings = 2) {
+  if (totalPages < 1) {
+    return [];
+  } else if (totalPages === 1) {
+    return [1];
+  }
+  const pages = [];
+
+  for (let i = 1; i <= totalPages; i++) {
+    const isFirstOrLast = i === 1 || i === totalPages;
+    const isNearCurrent =
+      i >= currentPage - siblings && i <= currentPage + siblings;
+
+    if (isFirstOrLast || isNearCurrent) {
+      const prev = pages[pages.length - 1];
+
+      if (prev) {
+        if (i - prev === 2) {
+          pages.push(prev + 1);
+        } else if (i - prev > 2) {
+          pages.push("...");
+        }
+      }
+
+      pages.push(i);
+    }
+  }
+
+  return pages;
+}
+
+console.log(getPageRange(4, 138));
+console.log(getPageRange(67, 138));
 
 const boot = async () => {
   try {
