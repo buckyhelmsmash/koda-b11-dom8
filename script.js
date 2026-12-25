@@ -64,7 +64,18 @@ function renderSkeleton() {
   }
 }
 
-renderSkeleton();
+async function loadPage(page) {
+  renderSkeleton();
+  await new Promise((resolve) => setTimeout(resolve, 2000));
+  try {
+    const res = await paginator.getUiPage(page);
+    renderCharacters(res.items);
+  } catch (e) {
+    console.error("Error fetching characters:", err);
+  }
+}
+
+loadPage(1);
 
 const boot = async () => {
   try {
