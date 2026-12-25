@@ -2,6 +2,7 @@ const API_URL = "https://rickandmortyapi.com/api/character";
 const API_PAGE_SIZE = 20;
 const UI_PAGE_SIZE = 6;
 
+const paginator = pagination();
 const portalGrid = document.getElementById("portal-grid");
 
 function createEl(tag, attrs = {}, text = "") {
@@ -14,6 +15,56 @@ function createEl(tag, attrs = {}, text = "") {
   }
   return el;
 }
+
+function renderCharacters(items) {
+  portalGrid.replaceChildren();
+
+  for (const c of items) {
+    const card = createEl("article", { class: "portal-card" });
+    const portrait = createEl("div", { class: "portal-portrait" });
+    const image = createEl("img", {
+      src: c.image,
+      alt: c.name,
+      class: "portrait-image",
+      loading: "lazy",
+    });
+    const status = createEl(
+      "span",
+      { class: "portrait-status", "data-status": c.status },
+      c.status,
+    );
+
+    const meta = createEl("div", { class: "card-meta" });
+    const name = createEl("h2", { class: "card-name" }, c.name);
+    const species = createEl("p", { class: "card-species" }, c.species);
+
+    portrait.append(image, status);
+    meta.append(name, species);
+    card.append(portrait, meta);
+    portalGrid.append(card);
+  }
+}
+
+function renderSkeleton() {
+  portalGrid.replaceChildren();
+
+  for (let i = 0; i < UI_PAGE_SIZE; i++) {
+    const card = createEl("article", { class: "portal-card" });
+    const portrait = createEl("div", { class: "portal-portrait" });
+    const image = createEl("div", { class: "skeleton skeleton-portrait" });
+
+    const meta = createEl("div", { class: "card-meta" });
+    const name = createEl("div", { class: "skeleton skeleton-line" });
+    const species = createEl("div", { class: "skeleton skeleton-line short" });
+
+    portrait.append(image);
+    meta.append(name, species);
+    card.append(portrait, meta);
+    portalGrid.append(card);
+  }
+}
+
+renderSkeleton();
 
 const boot = async () => {
   try {
@@ -49,8 +100,6 @@ const boot = async () => {
     console.error("Error fetching characters:", err);
   }
 };
-
-boot();
 
 // ui 6
 // api 20

@@ -144,3 +144,22 @@ body {
     font-size: 0.85rem;
     color: var(--rm-text-secondary);
 }
+
+.skeleton {
+    background: var(--rm-surface-elevated);
+    background-size: 200% 100%;
+    border-radius: var(--rm-radius-card);
+}
+
+.skeleton-portrait {
+    width: 100%;
+    height: 100%;
+}
+
+.skeleton-line {
+    height: 2rem;
+}
+
+.skeleton-line.short {
+    width: 50%;
+}
