@@ -77,31 +77,42 @@ function pagination() {
 
   async function fetchApiPage(page) {
     if (cache.has(page)) {
-      return cache.get(page);
+      return Promise.resolve(cache.get(page));
     }
 
     const params = new URLSearchParams({
       page,
     });
 
-    const response = await fetch(`${API_URL}?${params.toString()}`);
+    return fetch(`${API_URL}?${params.toString()}`)
+      .then((response) => {
+        if (response.status === 404) {
+          return null;
+        }
 
-    if (response.status === 404) {
-      totalItems = 0;
-      totalApiPages = 0;
-      return [];
-    }
+        if (!response.ok) {
+          throw new Error(`API error: ${response.status}`);
+        }
 
-    if (!response.ok) {
-      throw new Error(`API error: ${response.status}`);
-    }
+        return response.json();
+      })
+      .then((data) => {
+        if (data === null) {
+          totalItems = 0;
+          totalApiPages = 0;
+          return [];
+        }
 
-    const data = await response.json();
-    totalItems = data.info.count;
-    totalApiPages = data.info.pages;
-    cache.set(page, data.results);
+        totalItems = data.info.count;
+        totalApiPages = data.info.pages;
+        cache.set(page, data.results);
 
-    return data.results;
+        return data.results;
+      })
+      .catch((err) => {
+        console.error(`Error fetching API page ${page}:`, err);
+        throw err;
+      });
   }
 
   async function getUiPage(page = 1) {
@@ -134,13 +145,22 @@ function pagination() {
     }
 
     let combinedItems = firstChunk;
-    if (lastApiPage !== firstApiPage && lastApiPage <= totalApiPages) {
+    if (
+      lastApiPage !== firstApiPage && // when must fetch 2 pages from API (ex: page 1 and 2)
+      lastApiPage <= totalApiPages // prevent if exceeding the API total pages
+    ) {
       const secondChunk = await fetchApiPage(lastApiPage);
       combinedItems = [...firstChunk, ...secondChunk];
     }
 
-    const localOffset = startIndex % API_PAGE_SIZE;
+    const localOffset = startIndex % API_PAGE_SIZE; // range item showed for UI (6)
+    // page 1 | 0 % 20 = 0
+    // page 2 | 6 % 20 = 6
+    // page 4 | 18 % 20 = 18
     const items = combinedItems.slice(localOffset, localOffset + UI_PAGE_SIZE);
+    // page 1 | .slice(0,6)
+    // page 2 | .slice(6,12)
+    // page 4 | .slice(18,24)
 
     return {
       items,
