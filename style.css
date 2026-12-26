@@ -39,7 +39,7 @@ body {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 1.25rem;
+    gap: 1rem;
     background-color: var(--rm-bg-space);
 }
 
@@ -60,7 +60,7 @@ body {
     position: relative;
     isolation: isolate;
     width: min(95vw, 68rem);
-    padding: 3.5rem;
+    padding: 3.5rem 3.5rem 2rem;
     background: transparent;
     border: none;
     box-shadow: none;
@@ -86,12 +86,24 @@ body {
     gap: 1rem;
 }
 
+.portal-card {
+    background-color: color-mix(
+        in srgb,
+        var(--rm-surface-elevated) 70%,
+        transparent
+    );
+    border: 0.1rem solid var(--rm-portal-lime);
+    border-radius: var(--rm-radius-card);
+}
+
 .portal-portrait {
     position: relative;
     aspect-ratio: 1 / 1;
     width: 100%;
     overflow: hidden;
     background: var(--rm-portal-deep);
+    border-radius: calc(var(--rm-radius-card) - 0.1rem)
+        calc(var(--rm-radius-card) - 0.1rem) 0 0;
 }
 
 .portrait-image {
