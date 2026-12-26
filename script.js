@@ -154,6 +154,9 @@ function syncUrl(page) {
   if (!url.searchParams.has("page")) {
     url.searchParams.set("page", page);
     updated = true;
+  } else {
+    url.searchParams.set("page", currentPage);
+    updated = true;
   }
 
   if (updated) {
