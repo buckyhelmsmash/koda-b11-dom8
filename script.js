@@ -126,6 +126,7 @@ function renderPagination() {
   for (const page of pageRange) {
     if (page === "...") {
       pageNumbers.append(createEl("span", { class: "page-ellipsis" }, "..."));
+      continue;
     }
     const btn = createEl("button", { class: "page-btn" }, String(page));
     pageNumbers.append(btn);
