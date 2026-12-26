@@ -120,41 +120,6 @@ function getPageRange(currentPage, totalPages, siblings = 2) {
 console.log(getPageRange(4, 138));
 console.log(getPageRange(67, 138));
 
-const boot = async () => {
-  try {
-    portalGrid.replaceChildren();
-
-    const paginator = pagination();
-    const characters = await paginator.getUiPage(2);
-    for (const c of characters.items) {
-      const card = createEl("article", { class: "portal-card" });
-      const portrait = createEl("div", { class: "portal-portrait" });
-      const image = createEl("img", {
-        src: c.image,
-        alt: c.name,
-        class: "portrait-image",
-        loading: "lazy",
-      });
-      const status = createEl(
-        "span",
-        { class: "portrait-status", "data-status": c.status },
-        c.status,
-      );
-
-      const meta = createEl("div", { class: "card-meta" });
-      const name = createEl("h2", { class: "card-name" }, c.name);
-      const species = createEl("p", { class: "card-species" }, c.species);
-
-      portrait.append(image, status);
-      meta.append(name, species);
-      card.append(portrait, meta);
-      portalGrid.append(card);
-    }
-  } catch (err) {
-    console.error("Error fetching characters:", err);
-  }
-};
-
 // ui 6
 // api 20
 // cache?
