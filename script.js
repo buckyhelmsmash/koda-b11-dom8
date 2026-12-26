@@ -5,6 +5,8 @@ const UI_PAGE_SIZE = 6;
 const paginator = pagination();
 const portalGrid = document.getElementById("portal-grid");
 
+const pageNumbers = document.getElementById("page-numbers");
+
 let totalPages = 0;
 let currentPage = 1;
 
@@ -77,8 +79,9 @@ async function loadPage(page) {
     totalPages = res.totalPages;
 
     renderCharacters(res.items);
+    renderPagination();
   } catch (e) {
-    console.error("Error fetching characters:", err);
+    console.error("Error fetching characters:", e);
   }
 }
 
@@ -117,8 +120,17 @@ function getPageRange(currentPage, totalPages, siblings = 2) {
   return pages;
 }
 
-console.log(getPageRange(4, 138));
-console.log(getPageRange(67, 138));
+function renderPagination() {
+  // pageNumbers.replaceChildren();
+  const pageRange = getPageRange(currentPage, totalPages);
+  for (const page of pageRange) {
+    if (page === "...") {
+      pageNumbers.append(createEl("span", { class: "page-ellipsis" }, "..."));
+    }
+    const btn = createEl("button", { class: "page-btn" }, String(page));
+    pageNumbers.append(btn);
+  }
+}
 
 // ui 6
 // api 20

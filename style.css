@@ -188,3 +188,21 @@ body {
     flex-wrap: wrap;
     z-index: 99;
 }
+
+.page-numbers {
+    display: flex;
+    gap: 0.25rem;
+}
+
+.page-btn {
+    min-width: 2.25rem;
+    height: 2.25rem;
+    padding: 0.6rem;
+    border: none;
+    border-radius: var(--rm-radius-badge);
+    background: var(--rm-surface-elevated);
+    color: var(--rm-text-primary);
+    font-family: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+}
