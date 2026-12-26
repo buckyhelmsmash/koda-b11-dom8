@@ -187,6 +187,10 @@ body {
     gap: 0.4rem;
     flex-wrap: wrap;
     z-index: 99;
+    background-color: var(--rm-surface-elevated);
+    padding: 1rem 2rem;
+    border-radius: var(--rm-radius-card);
+    opacity: 0.7;
 }
 
 .page-numbers {
@@ -198,13 +202,14 @@ body {
     min-width: 2.25rem;
     height: 2.25rem;
     padding: 0.6rem;
-    border: none;
+    border: 0.1rem solid var(--rm-portal-lime);
     border-radius: var(--rm-radius-badge);
     background: var(--rm-surface-elevated);
     color: var(--rm-text-primary);
     font-family: inherit;
     font-size: 0.9rem;
     cursor: pointer;
+    opacity: 1;
 }
 
 .page-btn.active {
@@ -215,6 +220,10 @@ body {
 }
 
 .page-btn:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
+    /*opacity: 0.4;*/
+    cursor: none;
+}
+
+.page-ellipsis {
+    margin-inline: 1rem;
 }

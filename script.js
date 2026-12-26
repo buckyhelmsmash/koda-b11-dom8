@@ -121,7 +121,7 @@ function getPageRange(currentPage, totalPages, siblings = 2) {
 }
 
 function renderPagination() {
-  // pageNumbers.replaceChildren();
+  pageNumbers.replaceChildren();
   const pageRange = getPageRange(currentPage, totalPages);
   for (const page of pageRange) {
     if (page === "...") {
@@ -135,6 +135,7 @@ function renderPagination() {
     );
     if (page === currentPage) {
       btn.classList.add("active");
+      btn.setAttribute("disabled", true);
     }
     pageNumbers.append(btn);
   }
