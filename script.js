@@ -70,6 +70,7 @@ function renderSkeleton() {
 }
 
 async function loadPage(page) {
+  console.log("loading page", page);
   renderSkeleton();
   // await new Promise((resolve) => setTimeout(resolve, 2000));
   try {
@@ -79,13 +80,12 @@ async function loadPage(page) {
     totalPages = res.totalPages;
 
     renderCharacters(res.items);
+    syncUrl(currentPage);
     renderPagination();
   } catch (e) {
     console.error("Error fetching characters:", e);
   }
 }
-
-loadPage(currentPage);
 
 // [1, "...", 10, 11, 12, 13, 14, "...", 138]
 
@@ -128,10 +128,45 @@ function renderPagination() {
       pageNumbers.append(createEl("span", { class: "page-ellipsis" }, "..."));
       continue;
     }
-    const btn = createEl("button", { class: "page-btn" }, String(page));
+    const btn = createEl(
+      "button",
+      { class: "page-btn", "data-page": page },
+      String(page),
+    );
+    if (page === currentPage) {
+      btn.classList.add("active");
+    }
     pageNumbers.append(btn);
   }
 }
+
+pageNumbers.addEventListener("click", (event) => {
+  const page = event.target.dataset.page;
+  console.log("event page", page);
+  if (page) loadPage(Number(page));
+});
+
+function syncUrl(page) {
+  const url = new URL(window.location.href);
+  let updated = false;
+
+  if (!url.searchParams.has("page")) {
+    url.searchParams.set("page", page);
+    updated = true;
+  }
+
+  if (updated) {
+    window.history.replaceState({}, "", url);
+  }
+}
+
+function pageFromUrl() {
+  const page = Number(new URL(window.location.href).searchParams.get("page"));
+  return page >= 1 ? page : 1;
+}
+
+loadPage(pageFromUrl());
+window.addEventListener("popstate", () => loadPage(pageFromUrl()));
 
 // ui 6
 // api 20

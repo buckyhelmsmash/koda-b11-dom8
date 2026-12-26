@@ -206,3 +206,15 @@ body {
     font-size: 0.9rem;
     cursor: pointer;
 }
+
+.page-btn.active {
+    background: var(--rm-portal-lime);
+    color: var(--rm-bg-space);
+    font-weight: 700;
+    cursor: default;
+}
+
+.page-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
