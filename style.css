@@ -187,10 +187,14 @@ body {
     gap: 0.4rem;
     flex-wrap: wrap;
     z-index: 99;
-    background-color: var(--rm-surface-elevated);
-    padding: 1rem 2rem;
+    background-color: color-mix(
+        in srgb,
+        var(--rm-surface-elevated) 70%,
+        transparent
+    );
+    padding: 1rem 1.5rem;
     border-radius: var(--rm-radius-card);
-    opacity: 0.7;
+    /*opacity: 0.7;*/
 }
 
 .page-numbers {
