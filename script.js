@@ -6,6 +6,10 @@ const paginator = pagination();
 const portalGrid = document.getElementById("portal-grid");
 
 const pageNumbers = document.getElementById("page-numbers");
+const searchInput = document.getElementById("search-input");
+searchInput.addEventListener("input", () => {
+  syncSearchQueryToUrl(searchInput.value.trim());
+});
 
 let totalPages = 0;
 let currentPage = 1;
@@ -157,6 +161,18 @@ function syncUrl(page, pushHistory = true) {
   } else {
     window.history.replaceState({}, "", url);
   }
+}
+
+function syncSearchQueryToUrl(query) {
+  const url = new URL(window.location.href);
+
+  if (query) {
+    url.searchParams.set("search", query);
+  } else {
+    utl.searchParams.delete("search");
+  }
+
+  window.history.replaceState({}, "", url);
 }
 
 function pageFromUrl() {
