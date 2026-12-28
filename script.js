@@ -69,7 +69,7 @@ function renderSkeleton() {
   }
 }
 
-async function loadPage(page, pushHistory = true) {
+async function loadPage(page, { pushHistory = true } = {}) {
   console.log("loading page", page);
   renderSkeleton();
   // await new Promise((resolve) => setTimeout(resolve, 2000));
@@ -164,8 +164,10 @@ function pageFromUrl() {
   return page >= 1 ? page : 1;
 }
 
-loadPage(pageFromUrl(), false);
-window.addEventListener("popstate", () => loadPage(pageFromUrl(), false));
+loadPage(pageFromUrl(), { pushHistory: false });
+window.addEventListener("popstate", () =>
+  loadPage(pageFromUrl(), { pushHistory: false }),
+);
 
 // ui 6
 // api 20
