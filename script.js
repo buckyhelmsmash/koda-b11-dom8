@@ -69,7 +69,7 @@ function renderSkeleton() {
   }
 }
 
-async function loadPage(page) {
+async function loadPage(page, pushHistory = true) {
   console.log("loading page", page);
   renderSkeleton();
   // await new Promise((resolve) => setTimeout(resolve, 2000));
@@ -80,7 +80,7 @@ async function loadPage(page) {
     totalPages = res.totalPages;
 
     renderCharacters(res.items);
-    syncUrl(currentPage, true);
+    syncUrl(currentPage, pushHistory);
     renderPagination();
   } catch (e) {
     console.error("Error fetching characters:", e);
@@ -164,8 +164,8 @@ function pageFromUrl() {
   return page >= 1 ? page : 1;
 }
 
-loadPage(pageFromUrl());
-window.addEventListener("popstate", () => loadPage(pageFromUrl()));
+loadPage(pageFromUrl(), false);
+window.addEventListener("popstate", () => loadPage(pageFromUrl(), false));
 
 // ui 6
 // api 20
