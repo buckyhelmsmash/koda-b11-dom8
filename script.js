@@ -80,7 +80,7 @@ async function loadPage(page) {
     totalPages = res.totalPages;
 
     renderCharacters(res.items);
-    syncUrl(currentPage);
+    syncUrl(currentPage, true);
     renderPagination();
   } catch (e) {
     console.error("Error fetching characters:", e);
@@ -147,19 +147,14 @@ pageNumbers.addEventListener("click", (event) => {
   if (page) loadPage(Number(page));
 });
 
-function syncUrl(page) {
+function syncUrl(page, pushHistory = true) {
   const url = new URL(window.location.href);
-  let updated = false;
+  if (url.searchParams.get("page") === String(page)) return;
 
-  if (!url.searchParams.has("page")) {
-    url.searchParams.set("page", page);
-    updated = true;
+  url.searchParams.set("page", page);
+  if (pushHistory) {
+    window.history.pushState({}, "", url);
   } else {
-    url.searchParams.set("page", currentPage);
-    updated = true;
-  }
-
-  if (updated) {
     window.history.replaceState({}, "", url);
   }
 }
